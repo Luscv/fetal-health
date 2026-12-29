@@ -73,8 +73,19 @@ jobs:
                 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
 
           - name: Train Model
+            env:
+              DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+              DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
             run: |
-              python train.py 
+              umask 077
+
+              cat > ~/.databrickscfg <<EOF
+              [personal]
+              host = ${DATABRICKS_HOST}
+              token = ${DATABRICKS_TOKEN}
+              EOF
+
+              python train.py
 
   build_image:
     runs-on: ubuntu-latest
@@ -89,3 +100,6 @@ jobs:
 
       - name: Docker Push
         run: docker push ${{secrets.DOCKER_USER}}/${{secrets.DOCKER_IMAGE_NAME}}
+
+
+        
